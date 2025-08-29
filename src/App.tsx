@@ -1,7 +1,8 @@
-import "./App.css";
+import "./styles/main.css";
+import { BasicDemo } from "./components/BasicDemo";
 
 function App() {
-  return <p>hello world</p>;
+  return <BasicDemo />;
 }
 
 export default App;
