@@ -108,3 +108,57 @@ a:hover { text-decoration: underline; }
   }
   input, select, textarea { background: #0f141a; color: var(--text); }
 }
+
+/* Chat UI */
+.chat-window {
+  margin-top: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  background: linear-gradient(0deg, rgba(0,0,0,0.02), rgba(0,0,0,0.02));
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.message {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-bottom: var(--space-3);
+}
+
+.message.user { flex-direction: row-reverse; }
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  font-size: 16px;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.message.assistant .bubble { background: #f8fafc; }
+.message.user .bubble { background: #111827; color: #fff; border-color: transparent; }
+
+.bubble pre {
+  background: rgba(0,0,0,0.85);
+  color: #e5e7eb;
+  padding: 10px;
+  border-radius: 8px;
+  overflow: auto;
+}
+
+.bubble code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }

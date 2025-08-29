@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { DEFAULTS, LINKS, VOICES, MESSAGES } from "../constants/realtime";
 import { useRealtimeSession } from "../hooks/useRealtimeSession";
+import { ChatWindow } from "./ChatWindow";
 
 function Field({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -61,7 +62,7 @@ function Status({ text }: { text: string }) {
 }
 
 export function BasicDemo() {
-  const { started, status, userInput, assistantResponse, start, stop } = useRealtimeSession();
+  const { started, status, messages, start, stop } = useRealtimeSession();
 
   const [apiKey, setApiKey] = useState("");
   const [responseModel, setResponseModel] = useState(DEFAULTS.RESPONSE_MODEL);
@@ -106,13 +107,7 @@ export function BasicDemo() {
         <TextArea rows={3} value={instructions} onChange={setInstructions} disabled={disabled} />
       </Field>
 
-      <Field label="User Input">
-        <TextArea rows={6} value={userInput} readOnly />
-      </Field>
-
-      <Field label="Assistant Response">
-        <TextArea rows={6} value={assistantResponse} readOnly />
-      </Field>
+      <ChatWindow messages={messages} />
 
       <div className="controls-row">
         <ControlButtons

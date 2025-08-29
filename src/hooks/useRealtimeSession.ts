@@ -10,16 +10,28 @@ type StartParams = {
   instructions?: string;
 };
 
+export type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+};
+
 export function useRealtimeSession() {
   const sessionRef = useRef<Session | null>(null);
   const [started, setStarted] = useState(false);
   const [status, setStatus] = useState("");
   const [userInput, setUserInput] = useState("");
   const [assistantResponse, setAssistantResponse] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const userMsgIdRef = useRef<string | null>(null);
+  const assistantMsgIdRef = useRef<string | null>(null);
 
   const resetTexts = useCallback(() => {
     setUserInput("");
     setAssistantResponse("");
+    setMessages([]);
+    userMsgIdRef.current = null;
+    assistantMsgIdRef.current = null;
   }, []);
 
   const handleTrack = useCallback((e: RTCTrackEvent) => {
@@ -40,31 +52,92 @@ export function useRealtimeSession() {
   const handleMessage = useCallback(
     (message: any) => {
       switch (message.type) {
-        case EVENTS.VAD_SPEECH_STARTED:
+        case EVENTS.VAD_SPEECH_STARTED: {
           setUserInput("");
+          userMsgIdRef.current = null; // do not create empty user message
           break;
-        case EVENTS.IN_TRANS_DELTA:
-          setUserInput((prev) => prev + (message.delta ?? ""));
+        }
+        case EVENTS.IN_TRANS_DELTA: {
+          const delta: string = message.delta ?? "";
+          setUserInput((prev) => prev + delta);
+          if (!userMsgIdRef.current) {
+            if (delta.trim().length > 0) {
+              const id = `u-${Date.now()}`;
+              userMsgIdRef.current = id;
+              setMessages((prev) => [...prev, { id, role: "user", content: delta }]);
+            }
+          } else {
+            const id = userMsgIdRef.current;
+            setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: m.content + delta } : m)));
+          }
           break;
+        }
         case EVENTS.IN_TRANS_COMPLETED: {
           const finalText = typeof message.transcript === "string" && message.transcript.length ? message.transcript : userInput;
           setUserInput(finalText + "\n");
+          if (finalText.trim().length > 0) {
+            if (userMsgIdRef.current) {
+              const id = userMsgIdRef.current;
+              setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: finalText } : m)));
+            } else {
+              const id = `u-${Date.now()}`;
+              setMessages((prev) => [...prev, { id, role: "user", content: finalText }]);
+            }
+          }
+          userMsgIdRef.current = null;
           break;
         }
-        case EVENTS.RESP_CREATED:
+        case EVENTS.RESP_CREATED: {
           setAssistantResponse("");
+          assistantMsgIdRef.current = null; // do not create empty assistant message
           break;
-        case EVENTS.RESP_TEXT_DELTA:
-          setAssistantResponse((prev) => prev + (message.delta ?? ""));
+        }
+        case EVENTS.RESP_TEXT_DELTA: {
+          const delta: string = message.delta ?? "";
+          setAssistantResponse((prev) => prev + delta);
+          if (!assistantMsgIdRef.current) {
+            if (delta.trim().length > 0) {
+              const id = `a-${Date.now()}`;
+              assistantMsgIdRef.current = id;
+              setMessages((prev) => [...prev, { id, role: "assistant", content: delta }]);
+            }
+          } else {
+            const id = assistantMsgIdRef.current;
+            setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: m.content + delta } : m)));
+          }
           break;
-        case EVENTS.RESP_TEXT_DONE:
+        }
+        case EVENTS.RESP_TEXT_DONE: {
           break;
-        case EVENTS.RESP_AUDIO_TRANS_DELTA:
-          setAssistantResponse((prev) => prev + (message.delta ?? ""));
+        }
+        case EVENTS.RESP_AUDIO_TRANS_DELTA: {
+          const delta: string = message.delta ?? "";
+          setAssistantResponse((prev) => prev + delta);
+          if (!assistantMsgIdRef.current) {
+            if (delta.trim().length > 0) {
+              const id = `a-${Date.now()}`;
+              assistantMsgIdRef.current = id;
+              setMessages((prev) => [...prev, { id, role: "assistant", content: delta }]);
+            }
+          } else {
+            const id = assistantMsgIdRef.current;
+            setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: m.content + delta } : m)));
+          }
           break;
+        }
         case EVENTS.RESP_AUDIO_TRANS_DONE: {
           const finalText = typeof message.transcript === "string" && message.transcript.length ? message.transcript : assistantResponse;
           setAssistantResponse(finalText + "\n");
+          if (finalText.trim().length > 0) {
+            if (assistantMsgIdRef.current) {
+              const id = assistantMsgIdRef.current;
+              setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: finalText } : m)));
+            } else {
+              const id = `a-${Date.now()}`;
+              setMessages((prev) => [...prev, { id, role: "assistant", content: finalText }]);
+            }
+          }
+          assistantMsgIdRef.current = null;
           break;
         }
         default:
@@ -122,10 +195,11 @@ export function useRealtimeSession() {
       status,
       userInput,
       assistantResponse,
+      messages,
       // actions
       start,
       stop,
     }),
-    [assistantResponse, started, start, status, stop, userInput]
+    [assistantResponse, started, start, status, stop, userInput, messages]
   );
 }
