@@ -25,6 +25,7 @@ body {
   line-height: 1.5;
 }
 
+/* Legacy container (kept for BasicDemo, unused now) */
 .container {
   background: var(--card-bg);
   width: min(720px, 100% - 2rem);
@@ -32,6 +33,23 @@ body {
   padding: var(--space-6);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+/* Two column layout */
+.layout {
+  width: min(1200px, 100% - 2rem);
+  margin: calc(var(--space-6) + var(--space-2)) auto;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: var(--space-4);
+}
+
+.panel {
+  background: var(--card-bg);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: 60vh;
 }
 
 .header {
@@ -162,3 +180,9 @@ a:hover { text-decoration: underline; }
 }
 
 .bubble code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

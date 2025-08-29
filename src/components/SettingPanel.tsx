@@ -1,7 +1,20 @@
 import { useMemo, useState } from "react";
 import { DEFAULTS, LINKS, VOICES, MESSAGES } from "../constants/realtime";
-import { useRealtimeSession } from "../hooks/useRealtimeSession";
-import { ChatWindow } from "./ChatWindow";
+
+type StartFn = (args: {
+  apiKey: string;
+  responseModel?: string;
+  transcribeModel?: string;
+  voice?: string;
+  instructions?: string;
+}) => Promise<void>;
+
+type Props = {
+  started: boolean;
+  status: string;
+  onStart: StartFn;
+  onStop: () => void | Promise<void>;
+};
 
 function Field({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -24,19 +37,7 @@ function Select({ value, onChange, options, disabled }: { value: string; onChang
   );
 }
 
-function TextArea({
-  value,
-  onChange,
-  rows,
-  disabled,
-  readOnly,
-}: {
-  value: string;
-  onChange?: (v: string) => void;
-  rows?: number;
-  disabled?: boolean;
-  readOnly?: boolean;
-}) {
+function TextArea({ value, onChange, rows, disabled, readOnly }: { value: string; onChange?: (v: string) => void; rows?: number; disabled?: boolean; readOnly?: boolean }) {
   return <textarea value={value} onChange={onChange ? (e) => onChange(e.target.value) : undefined} rows={rows} disabled={disabled} readOnly={readOnly} />;
 }
 
@@ -53,17 +54,7 @@ function ControlButtons({ started, onStart, onStop }: { started: boolean; onStar
   );
 }
 
-function Status({ text }: { text: string }) {
-  return (
-    <div className="status-indicator">
-      <span id="status">{text}</span>
-    </div>
-  );
-}
-
-export function BasicDemo() {
-  const { started, status, messages, start, stop } = useRealtimeSession();
-
+export function SettingPanel({ started, status, onStart, onStop }: Props) {
   const [apiKey, setApiKey] = useState("");
   const [responseModel, setResponseModel] = useState(DEFAULTS.RESPONSE_MODEL);
   const [transcribeModel, setTranscribeModel] = useState(DEFAULTS.TRANSCRIBE_MODEL);
@@ -73,9 +64,10 @@ export function BasicDemo() {
   const disabled = useMemo(() => started, [started]);
 
   return (
-    <div className="container">
+    <aside className="panel">
       <div className="header">
-        <span className="header-icon">🤖</span> <span className="header-title">Meeting Assistant V2</span>
+        <span className="header-icon">⚙️</span>
+        <span className="header-title">Settings</span>
       </div>
       <div>
         Add your{" "}
@@ -84,7 +76,7 @@ export function BasicDemo() {
             API Key
           </a>
         }{" "}
-        below and click the "Start" button to begin.
+        below and click the "Start" button.
       </div>
 
       <Field label="API Key">
@@ -107,8 +99,6 @@ export function BasicDemo() {
         <TextArea rows={3} value={instructions} onChange={setInstructions} disabled={disabled} />
       </Field>
 
-      <ChatWindow messages={messages} />
-
       <div className="controls-row">
         <ControlButtons
           started={started}
@@ -117,18 +107,16 @@ export function BasicDemo() {
               window.alert(MESSAGES.MISSING_API_KEY());
               return;
             }
-            await start({
-              apiKey,
-              responseModel,
-              transcribeModel,
-              voice,
-              instructions,
-            });
+            await onStart({ apiKey, responseModel, transcribeModel, voice, instructions });
           }}
-          onStop={stop}
+          onStop={onStop}
         />
-        <Status text={status} />
+        <div className="status-indicator">
+          <span id="status">{status}</span>
+        </div>
       </div>
-    </div>
+    </aside>
   );
 }
+
+export default SettingPanel;
