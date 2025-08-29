@@ -9,7 +9,7 @@ export type SessionConfig = {
   voice?: string;
   instructions?: string;
   modalities?: ("audio" | "text")[];
-  input_audio_transcription?: { model: string };
+  input_audio_transcription?: { model: string; language?: string };
   turn_detection?: { type: string };
   [key: string]: unknown;
 };

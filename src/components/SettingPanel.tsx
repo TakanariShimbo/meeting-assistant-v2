@@ -5,6 +5,7 @@ type StartFn = (args: {
   apiKey: string;
   responseModel?: string;
   transcribeModel?: string;
+  transcribeLanguage?: string;
   voice?: string;
   instructions?: string;
 }) => Promise<void>;
@@ -37,7 +38,19 @@ function Select({ value, onChange, options, disabled }: { value: string; onChang
   );
 }
 
-function TextArea({ value, onChange, rows, disabled, readOnly }: { value: string; onChange?: (v: string) => void; rows?: number; disabled?: boolean; readOnly?: boolean }) {
+function TextArea({
+  value,
+  onChange,
+  rows,
+  disabled,
+  readOnly,
+}: {
+  value: string;
+  onChange?: (v: string) => void;
+  rows?: number;
+  disabled?: boolean;
+  readOnly?: boolean;
+}) {
   return <textarea value={value} onChange={onChange ? (e) => onChange(e.target.value) : undefined} rows={rows} disabled={disabled} readOnly={readOnly} />;
 }
 
@@ -58,6 +71,7 @@ export function SettingPanel({ started, status, onStart, onStop }: Props) {
   const [apiKey, setApiKey] = useState("");
   const [responseModel, setResponseModel] = useState(DEFAULTS.RESPONSE_MODEL);
   const [transcribeModel, setTranscribeModel] = useState(DEFAULTS.TRANSCRIBE_MODEL);
+  const [transcribeLanguage, setTranscribeLanguage] = useState<string>("ja");
   const [voice, setVoice] = useState<string>(VOICES[0]);
   const [instructions, setInstructions] = useState("");
 
@@ -91,6 +105,14 @@ export function SettingPanel({ started, status, onStart, onStop }: Props) {
         <Select value={transcribeModel} onChange={setTranscribeModel} disabled={disabled} options={[DEFAULTS.TRANSCRIBE_MODEL]} />
       </Field>
 
+      <Field label="Transcription Language">
+        <select value={transcribeLanguage} onChange={(e) => setTranscribeLanguage(e.target.value)} disabled={disabled}>
+          <option value="">Auto</option>
+          <option value="en">English (en)</option>
+          <option value="ja">Japanese (ja)</option>
+        </select>
+      </Field>
+
       <Field label="Voice">
         <Select value={voice} onChange={setVoice} disabled={disabled} options={[...VOICES]} />
       </Field>
@@ -107,7 +129,7 @@ export function SettingPanel({ started, status, onStart, onStop }: Props) {
               window.alert(`Please enter your OpenAI API Key. You can obtain one from ${LINKS.API_KEYS}`);
               return;
             }
-            await onStart({ apiKey, responseModel, transcribeModel, voice, instructions });
+            await onStart({ apiKey, responseModel, transcribeModel, transcribeLanguage: transcribeLanguage || undefined, voice, instructions });
           }}
           onStop={onStop}
         />

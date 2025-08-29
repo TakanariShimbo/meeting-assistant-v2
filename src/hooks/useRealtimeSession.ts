@@ -6,6 +6,7 @@ type StartParams = {
   apiKey: string;
   responseModel?: string;
   transcribeModel?: string;
+  transcribeLanguage?: string;
   voice?: string;
   instructions?: string;
 };
@@ -153,7 +154,7 @@ export function useRealtimeSession() {
   }, []);
 
   const start = useCallback(
-    async ({ apiKey, responseModel = DEFAULTS.RESPONSE_MODEL, transcribeModel = DEFAULTS.TRANSCRIBE_MODEL, voice, instructions }: StartParams) => {
+    async ({ apiKey, responseModel = DEFAULTS.RESPONSE_MODEL, transcribeModel = DEFAULTS.TRANSCRIBE_MODEL, transcribeLanguage, voice, instructions }: StartParams) => {
       if (!apiKey) throw new Error("Missing API key");
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       setStarted(true);
@@ -170,7 +171,8 @@ export function useRealtimeSession() {
         voice,
         instructions: instructions || undefined,
         modalities: [...DEFAULTS.MODALITIES],
-        input_audio_transcription: { model: transcribeModel },
+        input_audio_transcription:
+          transcribeLanguage && transcribeLanguage.trim().length ? { model: transcribeModel, language: transcribeLanguage } : { model: transcribeModel },
         turn_detection: { type: DEFAULTS.VAD_TYPE },
       };
       await session.start(stream, sessionConfig);
