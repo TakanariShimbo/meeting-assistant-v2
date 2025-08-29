@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DEFAULTS, LINKS, VOICES, MESSAGES } from "../constants/realtime";
+import { DEFAULTS, LINKS, VOICES } from "../constants/realtime";
 
 type StartFn = (args: {
   apiKey: string;
@@ -104,7 +104,7 @@ export function SettingPanel({ started, status, onStart, onStop }: Props) {
           started={started}
           onStart={async () => {
             if (!apiKey) {
-              window.alert(MESSAGES.MISSING_API_KEY());
+              window.alert(`Please enter your OpenAI API Key. You can obtain one from ${LINKS.API_KEYS}`);
               return;
             }
             await onStart({ apiKey, responseModel, transcribeModel, voice, instructions });

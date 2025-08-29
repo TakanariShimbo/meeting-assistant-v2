@@ -2,7 +2,6 @@ const URL_ROOT = "https://api.openai.com" as const;
 const PATHS = {
   REALTIME: "/v1/realtime",
   SESSION_TOKEN: "/v1/realtime/sessions",
-  TRANSCRIPTION_SESSIONS: "/v1/realtime/transcription_sessions",
 } as const;
 
 export type SessionConfig = {
@@ -37,10 +36,6 @@ export class Session {
 
   async start(stream: MediaStream, sessionConfig: SessionConfig) {
     await this.startInternal(stream, sessionConfig, PATHS.SESSION_TOKEN);
-  }
-
-  async startTranscription(stream: MediaStream, sessionConfig: SessionConfig) {
-    await this.startInternal(stream, sessionConfig, PATHS.TRANSCRIPTION_SESSIONS);
   }
 
   stop() {

@@ -22,10 +22,3 @@ export const VOICES = ["alloy", "ash", "ballad", "coral", "echo", "sage", "shimm
 export const LINKS = {
   API_KEYS: "https://platform.openai.com/settings/organization/api-keys",
 } as const;
-
-export const MESSAGES = {
-  MISSING_API_KEY: (link = LINKS.API_KEYS) => `Please enter your OpenAI API Key. You can obtain one from ${link}`,
-} as const;
-
-export type Voice = (typeof VOICES)[number];
-export type Modality = (typeof DEFAULTS.MODALITIES)[number];

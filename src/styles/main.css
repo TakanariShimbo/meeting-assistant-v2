@@ -25,7 +25,7 @@ body {
   line-height: 1.5;
 }
 
-/* Legacy container (kept for BasicDemo, unused now) */
+/* Legacy container (currently unused by the layout) */
 .container {
   background: var(--card-bg);
   width: min(720px, 100% - 2rem);
