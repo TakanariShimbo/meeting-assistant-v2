@@ -5,7 +5,13 @@ import remarkGfm from "remark-gfm";
 
 export function ChatPanel({ messages }: { messages: ChatMessage[] }) {
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const items = useMemo(() => messages.filter((m) => m.content.trim().length > 0), [messages]);
+  const items = useMemo(() => {
+    // Hide empty messages and sort by numeric id ascending
+    return messages
+      .filter((m) => m.content.trim().length > 0)
+      .slice()
+      .sort((a, b) => Number(a.id) - Number(b.id));
+  }, [messages]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });

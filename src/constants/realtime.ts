@@ -9,12 +9,14 @@ export const EVENTS = {
   VAD_SPEECH_STARTED: "input_audio_buffer.speech_started",
   IN_TRANS_DELTA: "conversation.item.input_audio_transcription.delta",
   IN_TRANS_COMPLETED: "conversation.item.input_audio_transcription.completed",
+  ITEM_CREATED: "conversation.item.created",
   RESPONSE_CREATE: "response.create",
   RESP_CREATED: "response.created",
   RESP_TEXT_DELTA: "response.text.delta",
   RESP_TEXT_DONE: "response.text.done",
   RESP_AUDIO_TRANS_DELTA: "response.audio_transcript.delta",
   RESP_AUDIO_TRANS_DONE: "response.audio_transcript.done",
+  RESPONSE_DONE: "response.done",
 } as const;
 
 export const VOICES = ["alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse", "cedar", "marin"] as const;
