@@ -24,7 +24,6 @@ export function useRealtimeSession() {
   const [userInput, setUserInput] = useState("");
   const [assistantResponse, setAssistantResponse] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  // Global sequential id: 1,2,3...
   const msgSeqRef = useRef<number>(0);
   const userMsgIdRef = useRef<string | null>(null);
   const assistantMsgIdRef = useRef<string | null>(null);
@@ -57,22 +56,19 @@ export function useRealtimeSession() {
       switch (message.type) {
         case EVENTS.VAD_SPEECH_STARTED: {
           setUserInput("");
-          userMsgIdRef.current = null; // do not create empty user message
+          userMsgIdRef.current = null;
           break;
         }
         case EVENTS.ITEM_CREATED: {
-          // Assign a new sequential id on every created item for both roles
           const role: "user" | "assistant" | undefined = message?.item?.role;
           if (role === "user" || role === "assistant") {
             const idNum = ++msgSeqRef.current;
             const id = String(idNum);
-            // Track the latest id per role
             if (role === "user") {
               userMsgIdRef.current = id;
             } else {
               assistantMsgIdRef.current = id;
             }
-            // Add an empty message placeholder (hidden by UI until content appears)
             setMessages((prev) => [...prev, { id, role, content: "" }]);
           }
           break;
@@ -80,7 +76,6 @@ export function useRealtimeSession() {
         case EVENTS.IN_TRANS_DELTA: {
           const delta: string = message.delta ?? "";
           setUserInput((prev) => prev + delta);
-          // Append to the currently active user message created via item.created
           if (userMsgIdRef.current) {
             const id = userMsgIdRef.current;
             setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: (m.content || "") + delta } : m)));
@@ -93,10 +88,8 @@ export function useRealtimeSession() {
           if (finalText.trim().length > 0) {
             if (userMsgIdRef.current) {
               const id = userMsgIdRef.current;
-              // Replace content with final text
               setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: finalText } : m)));
             } else {
-              // Fallback: item.created was missing; create now with new seq id
               const idNum = ++msgSeqRef.current;
               const id = String(idNum);
               setMessages((prev) => [...prev, { id, role: "user", content: finalText }]);
@@ -107,7 +100,7 @@ export function useRealtimeSession() {
         }
         case EVENTS.RESP_CREATED: {
           setAssistantResponse("");
-          assistantMsgIdRef.current = null; // do not create empty assistant message
+          assistantMsgIdRef.current = null;
           break;
         }
         case EVENTS.RESP_TEXT_DELTA: {
@@ -120,7 +113,6 @@ export function useRealtimeSession() {
           break;
         }
         case EVENTS.RESP_TEXT_DONE: {
-          // Keep id until RESPONSE_DONE; text may be finalized earlier
           const finalText = typeof message?.text === "string" && message.text.length ? message.text : assistantResponse;
           if (assistantMsgIdRef.current && finalText.trim().length > 0) {
             const id = assistantMsgIdRef.current;
@@ -144,11 +136,9 @@ export function useRealtimeSession() {
             const id = assistantMsgIdRef.current;
             setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: finalText } : m)));
           }
-          // Note: assistantMsgIdRef is cleared on RESPONSE_DONE
           break;
         }
         case EVENTS.RESPONSE_DONE: {
-          // End of assistant response turn
           assistantMsgIdRef.current = null;
           break;
         }
@@ -203,13 +193,11 @@ export function useRealtimeSession() {
 
   return useMemo(
     () => ({
-      // state
       started,
       status,
       userInput,
       assistantResponse,
       messages,
-      // actions
       start,
       stop,
     }),
